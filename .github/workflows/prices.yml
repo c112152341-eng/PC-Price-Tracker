@@ -1,0 +1,27 @@
+name: Update PC prices
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 0,6,12 * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 refresh.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: publish
+        uses: actions/deploy-pages@v4
