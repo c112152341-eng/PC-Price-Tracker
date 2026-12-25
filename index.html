@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>零件簿｜電腦零件比價</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ee;color:#18352e;font:15px/1.6 "Microsoft JhengHei",sans-serif}
+header{border-bottom:1px solid #dedfd5}
+nav,main{width:min(1100px,92%);margin:auto}
+nav,.line{display:flex;align-items:center;justify-content:space-between;gap:16px}
+nav{height:78px}
+strong{font-size:22px;letter-spacing:1px}
+i{display:inline-block;background:#164f40;color:#d3f797;font:bold 19px monospace;padding:8px;border-radius:10px;margin-right:10px}
+small,footer{color:#62726b;font-size:14px}
+h1{margin:42px 0 18px;font-size:29px}
+section{background:white;border:1px solid #dedfd5;border-radius:18px;overflow:hidden;margin-bottom:24px}
+form{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:16px;align-items:end;padding:28px}
+label{font-weight:bold;min-width:0}
+select,button{width:100%;height:46px;border-radius:10px;font:inherit;color:inherit}
+select{margin-top:7px;background:white;border:1px solid #ccd4cc;padding:0 9px;font-weight:400}
+button{background:#154f40;color:white;border:none;padding:0 24px;cursor:pointer;font-weight:bold}
+button:hover{background:#24725c}
+.line{padding:24px 30px;background:#e6efe5}
+h2{font-size:21px;margin:4px 0}
+.price{text-align:right;white-space:nowrap}
+b{display:block;font:700 28px/1.4 Arial;color:#115440}
+table{width:100%;border-collapse:collapse;text-align:left}
+td,th{padding:17px 30px;border-top:1px solid #eceee8}
+th{color:#63726a;font-size:13px}
+td{font-weight:600}
+td+td,th+th{text-align:right;font-variant-numeric:tabular-nums}
+mark{background:#dff3c2;color:#23552c;padding:4px 10px;border-radius:20px;font-size:13px}
+footer{margin:20px 0}
+@media(max-width:800px){form{grid-template-columns:1fr 1fr;padding:18px}label:last-of-type,button{grid-column:1/-1}.line{display:block;padding:18px}.price{text-align:left;margin-top:12px}td,th{padding:14px 10px}h1{margin-top:25px;font-size:24px}nav small{font-size:12px}}
+</style>
+<header><nav><strong><i>PC</i>零件簿</strong><small>範例資料 · 12 款零件 ／ 3 家店</small></nav></header>
+<main>
+<h1>電腦零件比價</h1>
+<section><form>
+<label>零件類別<select id="category"></select></label>
+<label>品牌<select id="brand"></select></label>
+<label>型號<select id="model"></select></label>
+<button>查看報價 →</button>
+</form></section>
+<p id="status" role="status"></p>
+<section id="results" hidden>
+<div class="line"><div><small id="info"></small><h2></h2></div>
+<div class="price">最低報價<b></b></div></div>
+<table><thead><tr><th>店家</th><th>商品價格</th><th>與最低價差額</th></tr></thead><tbody></tbody></table>
+</section>
+<footer>金額以新台幣計算，未含運費。店家與價格均為模擬資料。</footer>
+</main>
+<script>
+const get = selector => document.querySelector(selector)
+const category = get('#category'), brand = get('#brand'), model = get('#model')
+const message = get('#status'), results = get('#results')
+const money = value => 'NT$ ' + value.toLocaleString('en-US')
+let parts = [], version = 0
+async function read(path) {
+  if (window.sampleData) return window.sampleData[path]
+  const response = await fetch(path)
+  if (!response.ok) throw Error()
+  return response.json()
+}
+function fill(select, values) {
+  select.replaceChildren(...Array.from(new Set(values), value => new Option(value,value)))
+}
+function updateBrands() {
+  fill(brand, parts.filter(p => p[1] === category.value).map(p => p[2]))
+  updateModels()
+}
+function updateModels() {
+  const matches = parts.filter(p => p[1] === category.value && p[2] === brand.value)
+  model.replaceChildren(...matches.map(p => new Option(p[3],p[0])))
+  compare()
+}
+async function compare() {
+  if (!model.value) return
+  const current = ++version
+  results.hidden = true
+  message.textContent = '查詢中…'
+  try {
+    const quotes = await read('/prices/' + model.value)
+    if (current !== version) return
+    const lowest = quotes[0][1]
+    get('#info').textContent = category.value + ' ／ ' + brand.value
+    get('h2').textContent = model.selectedOptions[0].text
+    get('b').textContent = money(lowest)
+    const table = get('tbody')
+    table.replaceChildren()
+    for (const [shop,price] of quotes) {
+      const row = table.insertRow()
+      row.insertCell().textContent = shop
+      row.insertCell().textContent = money(price)
+      const gap = row.insertCell()
+      if (price === lowest) gap.appendChild(document.createElement('mark')).textContent = '最低價'
+      else gap.textContent = '+ ' + money(price-lowest)
+    }
+    message.textContent = ''
+    results.hidden = false
+  } catch {
+    if (current === version) message.textContent = '查詢失敗，請確認 Parts.exe 正在執行。'
+  }
+}
+category.onchange = updateBrands
+brand.onchange = updateModels
+model.onchange = compare
+get('form').onsubmit = event => {
+  event.preventDefault()
+  compare()
+}
+read('/parts').then(data => {
+  parts = data
+  fill(category,parts.map(p => p[1]))
+  updateBrands()
+}).catch(() => message.textContent = '請啟動 Parts.exe，使用自動開啟的網頁。')
+</script></html>
