@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>零件簿｜原價屋 × 欣亞比價</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ee;color:#16362f;font:15px/1.6 "Microsoft JhengHei",sans-serif}
+header{border-bottom:1px solid #d9ddd4}
+nav,main{width:min(1180px,94%);margin:auto}
+nav,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:18px 0}
+strong{font-size:22px}
+i{background:#164f40;color:#d3f797;font:bold 19px monospace;padding:8px;border-radius:10px;margin-right:10px}
+small,footer,.sub{color:#576e65;font-size:14px}
+h1{margin:30px 0 12px;font-size:27px}
+section,article{background:white;border:1px solid #dedfd5;border-radius:16px;overflow:hidden}
+section{display:grid;grid-template-columns:1fr 1fr 1.8fr 1.4fr;gap:14px;padding:22px}
+label{font-weight:bold;min-width:0}
+select,input,button{width:100%;height:43px;border-radius:9px;font:inherit;color:inherit;background:white;border:1px solid #ccd4cc;padding:0 9px}
+select,input{margin-top:5px;font-weight:400}
+button{width:auto;cursor:pointer;padding:0 16px}
+button.active{background:#154f40;color:white;border-color:#154f40}
+button:disabled{opacity:.45;cursor:default}
+.bar,footer{margin:20px 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 15% 15% 13%;align-items:center;padding:16px 22px;border-bottom:1px solid #eceee8;gap:4px}
+.head{background:#e6efe5;font-weight:bold}
+.row>*:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+summary{cursor:pointer;overflow-wrap:anywhere;font-weight:bold}
+details p{font-size:14px;margin:8px 0}
+a{color:#215746;text-underline-offset:4px}
+.low{font-weight:bold;background:#def4c8;border-radius:6px;padding:4px}
+.sub{display:block;margin-bottom:4px}
+#count{font-weight:bold}
+#list:empty:after{content:"沒有符合條件的商品，請調整篩選條件。";display:block;padding:35px}
+@media(max-width:850px){section{grid-template-columns:1fr 1fr;padding:14px}section label:nth-child(n+3){grid-column:1/-1}.head{display:none}.row:not(.head){grid-template-columns:1fr 1fr 1fr;padding:14px;font-size:14px}.row details{grid-column:1/-1;margin-bottom:8px}.row span[data-label]:before{content:attr(data-label);display:block;font-size:12px;color:#63726a;margin-bottom:5px}.row>*:not(:first-child){text-align:left}button{padding:0 9px}h1{margin-top:18px;font-size:24px}}
+</style>
+<header><nav><strong><i>PC</i>零件簿</strong><small>台灣查價時間 @TIME@　｜　每日排程 08:23、14:23、20:23</small></nav></header>
+<main>
+<h1>原價屋 × 欣亞比價</h1>
+<p id="age"></p>
+<section>
+<label>零件類別<select id="category"></select></label>
+<label>品牌<select id="brand"></select></label>
+<label>型號<select id="model"></select></label>
+<label>關鍵字搜尋<input type="search" id="query" placeholder="例如 5070、B850"></label>
+</section>
+<div class="bar"><div><button id="all">全部商品</button> <button id="both">只看兩店都有</button> <button id="clear">重設</button></div>
+<span id="count" aria-live="polite"></span>
+<label><select id="sort" aria-label="排序"><option>雙店優先</option><option>最低價由低到高</option><option>價差由大到小</option></select></label></div>
+<article><div class="row head"><span>商品型號 · 點開核對原始品名</span><span>原價屋 ↗</span><span>欣亞 ↗</span><span>價差</span></div><div id="list"></div></article>
+<footer><button id="prev">← 上一頁</button><span id="page"></span><button id="next">下一頁 →</button></footer>
+<footer>價格為新台幣，未含運費。綠色標示兩店較低價，— 表示未配對。自動配對請核對版本、組合及購買條件。點價格可前往店家。</footer>
+</main>
+<script>
+const data = @DATA@
+const el = id => document.getElementById(id)
+const category = el('category'), brand = el('brand'), model = el('model')
+const query = el('query'), order = el('sort')
+const nameOf = row => (row[2] || row[3])[0]
+const paired = row => Boolean(row[2] && row[3])
+const low = row => Math.min(row[2]?.[1] ?? Infinity,row[3]?.[1] ?? Infinity)
+const gap = row => paired(row) ? Math.abs(row[2][1]-row[3][1]) : -1
+const norm = s => s.normalize('NFKC').toUpperCase().replace(/\s/g,'')
+const search = data.map(r=>norm([r[0],r[1],r[2]?.[0],r[3]?.[0]].join(' ')))
+let both=false, page=0, results=[]
+const size=25
+function fill(select, title, values) {
+  select.replaceChildren(new Option(title,''),...Array.from(new Set(values),x=>new Option(x,x)))
+}
+function filter(level=0) {
+  const words=query.value.trim().split(/\s+/).map(norm)
+  let ids=data.map((_,i)=>i).filter(i=>(!both||paired(data[i])) && words.every(w=>search[i].includes(w)))
+  if(level===3) fill(category,'全部類別',ids.map(i=>data[i][0]))
+  if(category.value) ids=ids.filter(i=>data[i][0]===category.value)
+  if(level>=2) fill(brand,'全部品牌',ids.map(i=>data[i][1]).sort())
+  if(brand.value) ids=ids.filter(i=>data[i][1]===brand.value)
+  if(level>=1){
+    model.replaceChildren(new Option('全部型號',''))
+    if(!category.value && !query.value && !brand.value) model.options[0].text='請先選類別、品牌或搜尋'
+    else for(const i of ids) model.add(new Option(nameOf(data[i]),String(i)))
+  }
+  if(model.value) ids=ids.filter(i=>String(i)===model.value)
+  results=ids.map(i=>data[i])
+  if(order.selectedIndex===1) results.sort((a,b)=>low(a)-low(b))
+  if(order.selectedIndex===2) results.sort((a,b)=>gap(b)-gap(a))
+  el('count').textContent=results.length.toLocaleString()+' 項 · '+results.filter(paired).length+' 項可比價'
+  for(const id of ['all','both']){
+    const active=(id==='both')===both
+    el(id).classList.toggle('active',active)
+    el(id).setAttribute('aria-pressed',active)
+  }
+  page=0
+  render()
+}
+function add(parent,tag,text){
+  const child=document.createElement(tag)
+  child.textContent=text
+  parent.append(child)
+  return child
+}
+function render(){
+  const list=el('list')
+  list.replaceChildren()
+  for(const row of results.slice(page*size,(page+1)*size)){
+    const box=add(list,'div','')
+    box.className='row'
+    const detail=add(box,'details','')
+    const title=add(detail,'summary','')
+    add(title,'span',row[0]+' ／ '+row[1]).className='sub'
+    title.append(nameOf(row).replace(/[｛｝]/g,''))
+    for(const [i,shop] of ['原價屋','欣亞'].entries()){
+      const offer=row[i+2]
+      const cell=add(box,'span',offer?'':'—')
+      cell.dataset.label=shop
+      if(!offer) continue
+      add(detail,'p',shop+' · '+offer[0])
+      const link=add(cell,'a','$'+offer[1].toLocaleString('en-US'))
+      link.href=offer[2]
+      link.target='_blank'
+      link.rel='noopener'
+      if(paired(row)&&offer[1]===low(row)) link.className='low'
+    }
+    add(box,'span',paired(row)?gap(row)?'$'+gap(row).toLocaleString('en-US'):'同價':'—').dataset.label='價差'
+  }
+  const pages=Math.max(1,Math.ceil(results.length/size))
+  el('page').textContent=(page+1)+' / '+pages
+  el('prev').disabled=page===0
+  el('next').disabled=page+1>=pages
+}
+function move(delta){page+=delta;render();el('count').scrollIntoView()}
+el('prev').onclick=()=>move(-1)
+el('next').onclick=()=>move(1)
+category.onchange=()=>filter(2)
+brand.onchange=()=>filter(1)
+model.onchange=order.onchange=()=>filter()
+query.oninput=()=>filter(1)
+el('both').onclick=()=>{both=true;filter(1)}
+el('all').onclick=()=>{both=false;filter(1)}
+el('clear').onclick=()=>{both=false;query.value='';order.selectedIndex=0;filter(3)}
+if(Date.now()/1000-@EPOCH@>86400) el('age').textContent='報價已超過一天，請至店家確認。'
+filter(3)
+</script></html>
