@@ -34,9 +34,11 @@ mark{background:#dff3c2;color:#23552c;padding:4px 10px;border-radius:20px;font-s
 footer{margin:20px 0}
 @media(max-width:800px){form{grid-template-columns:1fr 1fr;padding:18px}label:last-of-type,button{grid-column:1/-1}.line{display:block;padding:18px}.price{text-align:left;margin-top:12px}td,th{padding:14px 10px}h1{margin-top:25px;font-size:24px}nav small{font-size:12px}}
 </style>
-<header><nav><strong><i>PC</i>零件簿</strong><small>範例資料 · 12 款零件 ／ 3 家店</small></nav></header>
+<header><nav><strong><i>PC</i>零件簿</strong><small>12 款零件 ／ 2 家店</small></nav></header>
 <main>
 <h1>電腦零件比價</h1>
+    <p>查價時間（台灣） 2026/12/26 06:49　·　每日排程 08:23、14:23、20:23</p>
+    <p id="age"></p>
 <section><form>
 <label>零件類別<select id="category"></select></label>
 <label>品牌<select id="brand"></select></label>
@@ -49,10 +51,13 @@ footer{margin:20px 0}
 <div class="price">最低報價<b></b></div></div>
 <table><thead><tr><th>店家</th><th>商品價格</th><th>與最低價差額</th></tr></thead><tbody></tbody></table>
 </section>
-<footer>金額以新台幣計算，未含運費。店家與價格均為模擬資料。</footer>
+<footer>金額以新台幣計算，未含運費。僅列出兩店可配對的單品，實際售價與庫存以店家為準。</footer>
 </main>
-<script>window.sampleData={"/parts":[[0,"顯示卡","MSI","GeForce RTX 5070 12G VENTUS 2X OC"],[1,"顯示卡","MSI","GeForce RTX 5060 8G VENTUS 2X OC"],[2,"顯示卡","ASUS","DUAL RTX 5060 O8G"],[3,"顯示卡","ASUS","PRIME RTX 5070 O12G"],[4,"處理器 CPU","AMD","Ryzen 5 7600"],[5,"處理器 CPU","AMD","Ryzen 7 7800X3D"],[6,"處理器 CPU","Intel","Core i5-14400F"],[7,"處理器 CPU","Intel","Core i7-14700K"],[8,"固態硬碟 SSD","Samsung","990 PRO 1TB"],[9,"固態硬碟 SSD","Samsung","990 PRO 2TB"],[10,"固態硬碟 SSD","Kingston","KC3000 1TB"],[11,"固態硬碟 SSD","Kingston","KC3000 2TB"]],"/prices/0":[["極光數位",21390],["青禾科技",21690],["森田電腦",21990]],"/prices/1":[["青禾科技",10890],["森田電腦",10990],["極光數位",11290]],"/prices/2":[["極光數位",11390],["青禾科技",11490],["森田電腦",11590]],"/prices/3":[["森田電腦",22590],["青禾科技",22800],["極光數位",22990]],"/prices/4":[["極光數位",5590],["森田電腦",5690],["青禾科技",5790]],"/prices/5":[["森田電腦",11890],["青禾科技",11990],["極光數位",12190]],"/prices/6":[["青禾科技",4590],["森田電腦",4690],["極光數位",4890]],"/prices/7":[["極光數位",10490],["森田電腦",10690],["青禾科技",10990]],"/prices/8":[["青禾科技",2890],["森田電腦",2990],["極光數位",3090]],"/prices/9":[["極光數位",4890],["森田電腦",4990],["青禾科技",5090]],"/prices/10":[["森田電腦",2490],["青禾科技",2590],["極光數位",2690]],"/prices/11":[["青禾科技",4290],["森田電腦",4390],["極光數位",4490]]}</script>
 <script>
+if (Date.now() - 1798238968256 > 86400000)
+  document.querySelector('#age').textContent = '報價已超過一天，請至店家確認最新價格。'
+window.sampleData = {"/parts": [[0, "顯示卡", "MSI", "RTX 5070 12G VENTUS 2X OC"], [1, "顯示卡", "MSI", "RTX 5070 12G VENTUS 3X OC"], [2, "顯示卡", "MSI", "RTX 5070 12G SHADOW 2X OC"], [3, "顯示卡", "MSI", "RTX 5070 12G GAMING TRIO OC"], [4, "顯示卡", "MSI", "RTX 5060 8G VENTUS 2X OC WHITE"], [5, "顯示卡", "MSI", "RTX 5060Ti 8G VENTUS 2X OC PLUS"], [6, "顯示卡", "MSI", "RTX 5060Ti 8G VENTUS 2X OC WHITE PLUS"], [7, "處理器 CPU", "AMD", "Ryzen 7 7800X3D 散裝"], [8, "處理器 CPU", "Intel", "Core i5-14400F 代理公司貨"], [9, "固態硬碟 SSD", "Samsung", "990 PRO 1TB 含散熱片"], [10, "固態硬碟 SSD", "Samsung", "990 PRO 2TB 含散熱片"], [11, "固態硬碟 SSD", "Samsung", "990 PRO 4TB 含散熱片"]], "/prices/0": [["欣亞", 29500], ["原價屋", 31500]], "/prices/1": [["原價屋", 32990], ["欣亞", 32990]], "/prices/2": [["原價屋", 30990], ["欣亞", 30990]], "/prices/3": [["原價屋", 34990], ["欣亞", 34990]], "/prices/4": [["原價屋", 17990], ["欣亞", 17990]], "/prices/5": [["原價屋", 20500], ["欣亞", 20500]], "/prices/6": [["原價屋", 20590], ["欣亞", 20590]], "/prices/7": [["原價屋", 10290], ["欣亞", 10290]], "/prices/8": [["原價屋", 4990], ["欣亞", 5300]], "/prices/9": [["欣亞", 8888], ["原價屋", 9499]], "/prices/10": [["原價屋", 17699], ["欣亞", 17699]], "/prices/11": [["原價屋", 23999], ["欣亞", 23999]]};
+
 const get = selector => document.querySelector(selector)
 const category = get('#category'), brand = get('#brand'), model = get('#model')
 const message = get('#status'), results = get('#results')
@@ -92,7 +97,14 @@ async function compare() {
     table.replaceChildren()
     for (const [shop,price] of quotes) {
       const row = table.insertRow()
-      row.insertCell().textContent = shop
+      
+      const link = document.createElement('a')
+      link.href = shop === '原價屋' ? 'https://www.coolpc.com.tw/evaluate.php' : 'https://www.sinya.com.tw/'
+      link.textContent = shop + ' ↗'
+      link.target = '_blank'
+      link.rel = 'noopener'
+      link.style.color = '#165d48'
+      row.insertCell().append(link)
       row.insertCell().textContent = money(price)
       const gap = row.insertCell()
       if (price === lowest) gap.appendChild(document.createElement('mark')).textContent = '最低價'
@@ -117,4 +129,3 @@ read('/parts').then(data => {
   updateBrands()
 }).catch(() => message.textContent = '請啟動 Parts.exe，使用自動開啟的網頁。')
 </script></html>
-
